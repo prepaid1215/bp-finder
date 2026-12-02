@@ -2,7 +2,8 @@
  * BP FINDER Vercel proxy
  * POST /api/dhero
  *
- * Vercel -> preplan.site 국내 PHP proxy -> N텔레콤 배송판정 API
+ * Vercel -> 59만모바일.com 국내 PHP proxy -> N텔레콤 배송판정 API
+ * (preplan.site는 리디렉트되며 POST가 GET으로 바뀌므로 사용하지 않습니다)
  */
 
 module.exports = async function handler(req, res) {
@@ -52,9 +53,10 @@ module.exports = async function handler(req, res) {
 
   try {
     const upstream = await fetch(
-      'https://preplan.site/wp-content/themes/59%EB%A7%8C%EB%AA%A8%EB%B0%94%EC%9D%BC/dhero-proxy.php',
+      'https://xn--59-9f0jm2a95cuu4a.com/wp-content/themes/59man-renewal/dhero-proxy.php',
       {
         method: 'POST',
+        redirect: 'error',
         headers: {
           'Content-Type': 'application/json; charset=UTF-8',
           'Accept': 'application/json'
@@ -102,7 +104,7 @@ module.exports = async function handler(req, res) {
         RESULTMSG: String(data.data.RESULTMSG ?? '')
       },
       region: process.env.VERCEL_REGION || null,
-      via: 'preplan'
+      via: '59man'
     });
   } catch (error) {
     const isTimeout = error && error.name === 'AbortError';
