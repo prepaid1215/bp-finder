@@ -398,6 +398,7 @@ async function loadCenters() {
                 id: center.id || '',
                 name: center.name || '이름 없음',
                 addr: center.address || `${center.address1 || ''} ${center.address2 || ''}`.trim(),
+                address1: String(center.address1 || '').trim(),
                 tel: center.phone || '-',
                 fax: center.fax || '-',
                 lat: Number(center.latitude),
@@ -990,27 +991,12 @@ async function copyToClipboard(text) {
     if (!copied) throw new Error('클립보드 복사 실패');
 }
 
-function getRoadSearchTerm(address) {
-    const cleaned = String(address || '')
-        .replace(/\([^)]*\)/g, ' ')
-        .replace(/[,，]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    const districtMatch = cleaned.match(/([가-힣]+구)(?=\s|$)/);
-    const roadMatch = cleaned.match(/([가-힣A-Za-z0-9·.-]+(?:대로|로|길)(?:\s*\d+번길)?)\s*(\d+(?:-\d+)?)/);
-    if (roadMatch) {
-        return ((districtMatch ? districtMatch[1] + ' ' : '') + roadMatch[1] + ' ' + roadMatch[2])
-            .replace(/\s+/g, ' ')
-            .trim();
-    }
-    return cleaned
-        .replace(/\s+\d+(?:층|호).*$/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
-
 function getMapLinks(bp) {
-    const searchTerm = getRoadSearchTerm(bp.addr);
+    // Keep the building number. The source sometimes splits a numbered road name.
+    const searchTerm = String(bp.address1 || bp.addr || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/(대로|로|길) (?=\d+(?:[가-힣])?길(?: |$))/g, '$1');
     const query = encodeURIComponent(searchTerm);
     return {
         searchTerm: searchTerm,
