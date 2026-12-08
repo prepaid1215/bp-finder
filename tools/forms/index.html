@@ -114,13 +114,13 @@
   <main>
     <header>
       <h1>센터 서식</h1>
-      <p class="version">ver22.0 · <time datetime="2026-11-20">2026.11.20</time></p>
+      <p class="version">ver24.0 · <time datetime="2026-12-07">2026.12.07</time></p>
       <details class="forms-notice" id="center-forms-update-notice" open>
-        <summary>공지 · 12월 8일 센터양식 ver24.0 업데이트 예정</summary>
-        <p>2026년 12월 7일 배포된 센터양식 ver24.0을 반영할 예정입니다.</p>
-        <p><strong>최신 교체 예정 (4종)</strong><br>K망·L망 신규 및 명의변경 신청서, K망·L망 서비스변경 및 해지 신청서</p>
-        <p><strong>신규 추가 예정 (4종)</strong><br>개통 구비서류, 법인 구비서류, 서비스변경 안내, 통합 서식지</p>
-        <p>업데이트 후 총 84개 서식을 제공할 예정입니다. 현재 다운로드는 기존 ver22.0이며, ver24.0 적용 완료 후 최신 양식을 이용해 주세요.</p>
+        <summary>공지 · 센터양식 ver24.0 업데이트 완료</summary>
+        <p>2026년 12월 7일 배포된 센터양식 ver24.0을 반영했습니다.</p>
+        <p><strong>교체 (4종)</strong><br>K망·L망 신규 및 명의변경 신청서, K망·L망 서비스변경 및 해지 신청서</p>
+        <p><strong>신규 추가 (4종)</strong><br>개통 구비서류, 법인 구비서류, 서비스변경 안내, 통합 서식지</p>
+        <p>총 84개 서식을 제공합니다. 이전에 저장한 신청서는 최신 양식을 다시 내려받아 사용해 주세요.</p>
       </details>
       <div class="filters">
         <label>서식 검색
@@ -141,7 +141,7 @@
     const category = document.getElementById("category");
     const results = document.getElementById("results");
     const status = document.getElementById("status");
-    const fileBase = "../../downloads/center-forms-20261120-v22.0/";
+    const fileBase = "../../downloads/center-forms-20261207-v24.0/";
     const numberFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
     let groups = [];
 
@@ -205,7 +205,7 @@
     }
 
     async function loadCatalog() {
-      const response = await fetch("./catalog.json");
+      const response = await fetch("./catalog.json?v=20261207-v24.0");
       if (!response.ok) throw new Error("Could not load the forms catalog");
 
       const catalog = await response.json();
