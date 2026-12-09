@@ -43,6 +43,11 @@
         .card-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
         .btn-call, .btn-fax-open { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 5px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; color: #fff; }
         .btn-call { background: #2563eb; }
+        .call-options summary { list-style: none; }
+        .call-options summary::-webkit-details-marker { display: none; }
+        .call-choices { display: grid; gap: 6px; margin-top: 6px; }
+        .call-choices .btn-call { min-height: 44px; padding: 7px 5px; border: 1px solid #60a5fa; background: #1e293b; font-size: 13px; }
+        .call-options[open] + .btn-fax-open { align-self: start; }
         .btn-fax-open { background: #475569; }
         .btn-sub-text { font-size: 10px; font-weight: 400; margin-top: 3px; opacity: 0.8; }
         #map-container { width: 100%; height: 330px; margin-top: 20px; border-radius: 16px; display: none; border: 1px solid var(--border); overflow: hidden; position: relative; }
@@ -127,6 +132,7 @@
 
         .modal-action-btns { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--card); }
         .save-btn { grid-column: 1 / -1; padding: 15px 8px; background: var(--success); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .document-sms-link { grid-column: 1 / -1; min-height: 44px; padding: 11px 10px; border: 1px solid #60a5fa; border-radius: 10px; background: var(--bg); color: #dbeafe; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
         .sms-map-choice { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr 1fr; gap: 7px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 12px; font-weight: 800; }
         .sms-map-choice label { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); cursor: pointer; }
         .sms-map-choice input { accent-color: var(--accent); }
@@ -306,6 +312,7 @@
 
         <div class="modal-action-btns">
             <button class="save-btn" onclick="saveImage()">📄 서류 이미지 저장</button>
+            <a id="document-sms-link" class="document-sms-link" hidden>M. 문자서류</a>
             <button type="button" class="feedback-inline" onclick="openCurrentCenterFeedback()">센터 접수 경험 공유</button>
             <div class="sms-map-choice" role="radiogroup" aria-label="예약문자에 포함할 지도 선택">
                 <span>지도 선택</span>
@@ -402,7 +409,9 @@ async function loadCenters() {
                 addr: center.address || `${center.address1 || ''} ${center.address2 || ''}`.trim(),
                 address1: String(center.address1 || '').trim(),
                 tel: center.phone || '-',
+                mobile: String(center.mobile || '').trim(),
                 fax: center.fax || '-',
+                smsDocuments: center.smsDocuments === true,
                 lat: Number(center.latitude),
                 lng: Number(center.longitude),
                 region: center.region || '',
@@ -491,6 +500,7 @@ function restoreOpenFax() {
         document.getElementById('v_bp').innerText = center.name;
         document.getElementById('v_bp_guide').innerText = center.name;
         document.getElementById('v_bp_addr').innerText = center.addr;
+        updateDocumentSmsLink(center);
         document.getElementById('faxModal').classList.add('open');
         document.body.style.overflow = 'hidden';
         notifyParentModal(true);
@@ -740,8 +750,16 @@ function renderCards(addr) {
                 </button>
             </div>
             <div class="card-btns">
-                <a href="tel:${c.tel}" class="btn-call" onclick="event.stopPropagation();"><span>📞 전화예약</span><span class="btn-sub-text">${c.tel}</span></a>
-                <button class="btn-fax-open" onclick="event.stopPropagation(); openFax(${i});"><span>📠 서류작성</span><span class="btn-sub-text">${c.isHQ ? '팩스 없음' : 'FAX: ' + (c.fax || '-')}</span></button>
+                ${c.mobile && c.tel !== '-' ? `
+                    <details class="call-options" onclick="event.stopPropagation();">
+                        <summary class="btn-call"><span>📞 전화예약</span><span class="btn-sub-text">번호 선택</span></summary>
+                        <div class="call-choices">
+                            <a href="tel:${c.tel}" class="btn-call"><span>유선전화</span><span class="btn-sub-text">${c.tel}</span></a>
+                            <a href="tel:${c.mobile}" class="btn-call"><span>휴대전화</span><span class="btn-sub-text">${c.mobile}</span></a>
+                        </div>
+                    </details>` : `
+                    <a href="tel:${c.mobile || c.tel}" class="btn-call" onclick="event.stopPropagation();"><span>📞 전화예약</span><span class="btn-sub-text">${c.mobile || c.tel}</span></a>`}
+                <button class="btn-fax-open" onclick="event.stopPropagation(); openFax(${i});"><span>${c.smsDocuments && c.mobile ? '📄' : '📠'} 서류작성</span><span class="btn-sub-text">${c.smsDocuments && c.mobile ? 'M. 문자서류' : c.isHQ ? '팩스 없음' : 'FAX: ' + (c.fax || '-')}</span></button>
             </div>
             <button type="button" class="btn-feedback" onclick="event.stopPropagation(); openCenterFeedback(${i});">센터 운영정보 · 이용후기</button>
         </div>`).join('');
@@ -1259,12 +1277,25 @@ function renderOsmCaptureMap(container, lat, lng) {
     container.appendChild(credit);
 }
 
+function updateDocumentSmsLink(center) {
+    const link = document.getElementById('document-sms-link');
+    const number = center.smsDocuments ? center.mobile : '';
+    link.hidden = !number;
+    if (!number) {
+        link.removeAttribute('href');
+        return;
+    }
+    link.href = 'sms:' + number;
+    link.textContent = 'M. 문자서류 · ' + number;
+}
+
 function openFax(i) {
     currentBP = currentList[i];
     rememberOpenFax(currentBP);
     document.getElementById('v_bp').innerText = currentBP.name;
     document.getElementById('v_bp_guide').innerText = currentBP.name;
     document.getElementById('v_bp_addr').innerText = currentBP.addr;
+    updateDocumentSmsLink(currentBP);
     document.getElementById('faxModal').classList.add('open');
     document.body.style.overflow = 'hidden';
     notifyParentModal(true);
@@ -1421,6 +1452,7 @@ async function prepareMapSnapshot() {
 }
 
 async function saveImage() {
+    const center = currentBP;
     sync();
 
     // 기존 데이터 수집 복구
@@ -1430,10 +1462,16 @@ async function saveImage() {
     const nameVal = document.getElementById('in_name').value || '미입력';
     await saveElementAsPng(area, `개통요청서_${nameVal}.png`, 1.5);
 
-    if (currentBP && currentBP.fax && currentBP.fax !== '-') {
-        navigator.clipboard.writeText(currentBP.fax).then(() => alert(`✅ 서류 이미지 저장 완료 · 팩스번호(${currentBP.fax}) 복사 완료`));
-    } else {
-        alert('✅ 서류 이미지 저장 완료');
+    const smsNumber = center?.smsDocuments ? center.mobile : '';
+    const number = smsNumber || center?.fax;
+    if (!number || number === '-') return alert('✅ 서류 이미지 저장 완료');
+
+    const label = smsNumber ? '문자서류 번호' : '팩스번호';
+    try {
+        await copyToClipboard(number);
+        alert(`✅ 서류 이미지 저장 완료 · ${label}(${number}) 복사 완료`);
+    } catch (error) {
+        alert(`✅ 서류 이미지 저장 완료 · ${label} ${number}를 확인해 주세요.`);
     }
 }
 
