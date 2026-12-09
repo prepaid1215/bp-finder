@@ -50,6 +50,7 @@
         .call-options[open] + .btn-fax-open { align-self: start; }
         .btn-fax-open { background: #475569; }
         .btn-sub-text { font-size: 10px; font-weight: 400; margin-top: 3px; opacity: 0.8; }
+        .card-contact-number { margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
         #map-container { width: 100%; height: 330px; margin-top: 20px; border-radius: 16px; display: none; border: 1px solid var(--border); overflow: hidden; position: relative; }
         #map-actions { display: none; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; min-width: 0; }
         .map-link-btn { flex: 0 0 auto; white-space: nowrap; min-height: 44px; border: 0; border-radius: 9px; background: #2563eb; color: #fff; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -752,14 +753,22 @@ function renderCards(addr) {
             <div class="card-btns">
                 ${c.mobile && c.tel !== '-' ? `
                     <details class="call-options" onclick="event.stopPropagation();">
-                        <summary class="btn-call"><span>📞 전화예약</span><span class="btn-sub-text">번호 선택</span></summary>
+                        <summary class="btn-call">
+                            <span>📞 전화예약</span>
+                            <span class="card-contact-number">${c.tel}</span>
+                            <span class="card-contact-number">${c.mobile}</span>
+                        </summary>
                         <div class="call-choices">
                             <a href="tel:${c.tel}" class="btn-call"><span>유선전화</span><span class="btn-sub-text">${c.tel}</span></a>
                             <a href="tel:${c.mobile}" class="btn-call"><span>휴대전화</span><span class="btn-sub-text">${c.mobile}</span></a>
                         </div>
                     </details>` : `
                     <a href="tel:${c.mobile || c.tel}" class="btn-call" onclick="event.stopPropagation();"><span>📞 전화예약</span><span class="btn-sub-text">${c.mobile || c.tel}</span></a>`}
-                <button class="btn-fax-open" onclick="event.stopPropagation(); openFax(${i});"><span>${c.smsDocuments && c.mobile ? '📄' : '📠'} 서류작성</span><span class="btn-sub-text">${c.smsDocuments && c.mobile ? 'M. 문자서류' : c.isHQ ? '팩스 없음' : 'FAX: ' + (c.fax || '-')}</span></button>
+                <button class="btn-fax-open" onclick="event.stopPropagation(); openFax(${i});">
+                    <span>${c.smsDocuments && c.mobile ? '📄' : '📠'} 서류작성</span>
+                    <span class="btn-sub-text">${c.smsDocuments && c.mobile ? 'M. 문자서류' : c.isHQ ? '팩스 없음' : 'FAX: ' + (c.fax || '-')}</span>
+                    ${c.smsDocuments && c.mobile ? `<span class="card-contact-number">${c.mobile}</span>` : ''}
+                </button>
             </div>
             <button type="button" class="btn-feedback" onclick="event.stopPropagation(); openCenterFeedback(${i});">센터 운영정보 · 이용후기</button>
         </div>`).join('');
