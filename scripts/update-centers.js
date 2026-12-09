@@ -16,13 +16,16 @@ const OUTPUT_FILE = path.join(
 );
 
 const HQ_FILE = path.join(process.cwd(), "data", "hq.json");
+const MANUAL_CENTERS_FILE = path.join(process.cwd(), "data", "manual-centers.json");
 const OVERRIDES_FILE = path.join(process.cwd(), "data", "center-overrides.json");
 
-// 본사처럼 홈페이지 목록에 없지만 센터 업무를 하는 곳 (data/hq.json 수동 관리)
+// 본사와 별도 관리 지점은 공식 목록과 별도로 유지합니다.
 function loadExtraCenters() {
-  if (!fs.existsSync(HQ_FILE)) return [];
-  const list = JSON.parse(fs.readFileSync(HQ_FILE, "utf8"));
-  return Array.isArray(list) ? list : [];
+  return [HQ_FILE, MANUAL_CENTERS_FILE].flatMap((file) => {
+    if (!fs.existsSync(file)) return [];
+    const centers = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(centers) ? centers : [];
+  });
 }
 
 const REGIONS = [
@@ -182,7 +185,7 @@ async function main() {
         fs.readFileSync(OUTPUT_FILE, "utf8")
       );
 
-      const prevExtra = (previousData.centers || []).filter((c) => c.isHQ).length;
+      const prevExtra = (previousData.centers || []).filter((c) => c.isHQ || c.isManual).length;
       previousCount = Number(previousData.count || 0) - prevExtra;
     } catch (error) {
       console.warn("기존 centers.json 확인 실패");

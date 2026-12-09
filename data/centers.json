@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-08T05:34:43.896Z",
   "source": "https://lgusobija.n-telecom.co.kr/view/merge/info/AgcdInfo_pc.aspx",
   "api": "https://lgusobija.n-telecom.co.kr/common/component/info/AjaxAgcdInfo.aspx",
-  "count": 84,
+  "count": 85,
   "centers": [
     {
       "id": "HQ",
@@ -18,6 +18,22 @@
       "longitude": "127.0503544",
       "isCenter": true,
       "isHQ": true
+    },
+    {
+      "id": "manual-gumi-indong",
+      "name": "구미 인동 개통처",
+      "regionCode": "J12",
+      "region": "경북",
+      "phone": "054-475-8942",
+      "fax": "",
+      "address1": "경북 구미시 인동북길 117",
+      "address2": "새천년사우나 1층",
+      "address": "경북 구미시 인동북길 117 새천년사우나 1층",
+      "latitude": "36.0973879",
+      "longitude": "128.4286955",
+      "isCenter": false,
+      "isManual": true,
+      "emergencyOnly": true
     },
     {
       "id": "1315",

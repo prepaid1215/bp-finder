@@ -32,6 +32,7 @@
         #loading { display: none; text-align: center; font-size: 14px; color: var(--accent); margin: 15px 0; }
         .res-card { background: #334155; padding: 18px; border-radius: 16px; margin-top: 12px; border-left: 5px solid var(--accent); transition: transform 0.2s; cursor: pointer; }
         .card-name { font-weight: 700; font-size: 16px; color: #fff; }
+        .emergency-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid #f59e0b; border-radius: 999px; background: #78350f; color: #fef3c7; font-size: 12px; font-weight: 800; white-space: nowrap; }
         .card-addr { font-size: 13px; color: var(--text-sub); margin: 6px 0 12px; line-height: 1.4; }
         .card-address-row { display: flex; align-items: center; gap: 6px; margin: 6px 0 12px; }
         .card-address-row .card-addr { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: break-word; }
@@ -407,6 +408,7 @@ async function loadCenters() {
                 region: center.region || '',
                 isCenter: Boolean(center.isCenter),
                 isHQ: Boolean(center.isHQ),
+                emergencyOnly: center.emergencyOnly === true,
                 coordinateApproximate: Boolean(center.coordinateApproximate)
             }))
             .filter(center => Number.isFinite(center.lat) && Number.isFinite(center.lng));
@@ -729,7 +731,7 @@ function renderCards(addr) {
     }
     h += currentList.map((c, i) => `
         <div class="res-card" id="result-card-${i}" onclick="updateMap(${i})">
-            <div class="card-name">${i + 1}. ${c.name} (${c.dist.toFixed(1)}km)</div>
+            <div class="card-name">${i + 1}. ${c.name} (${c.dist.toFixed(1)}km)${c.emergencyOnly ? '<span class="emergency-badge">비상전용</span>' : ''}</div>
             <div class="card-address-row">
                 <div class="card-addr">${c.addr}</div>
                 <button type="button" class="btn-copy-addr" title="센터 주소 복사" aria-label="센터 주소 복사" onclick="event.stopPropagation(); copyCenterAddress(${i}, this);">

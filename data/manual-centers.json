@@ -1,0 +1,18 @@
+[
+  {
+    "id": "manual-gumi-indong",
+    "name": "구미 인동 개통처",
+    "regionCode": "J12",
+    "region": "경북",
+    "phone": "054-475-8942",
+    "fax": "",
+    "address1": "경북 구미시 인동북길 117",
+    "address2": "새천년사우나 1층",
+    "address": "경북 구미시 인동북길 117 새천년사우나 1층",
+    "latitude": "36.0973879",
+    "longitude": "128.4286955",
+    "isCenter": false,
+    "isManual": true,
+    "emergencyOnly": true
+  }
+]
